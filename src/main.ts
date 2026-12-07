@@ -6,13 +6,11 @@ const app=document.querySelector<HTMLDivElement>("#app");
 if(!app) throw new Error("Application root was not found.");
 const root:HTMLDivElement=app;
 
-const REPO="https://github.com/melvinvarghese/Library-Toolkit";
 const escapeHtml=(value:string)=>value.replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]??char));
 
 const searchIcon='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>';
 const mark='<svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="6" fill="#ffd23f"/><g fill="#0c1535"><rect x="7" y="8" width="3" height="16"/><rect x="12" y="8" width="1.5" height="16"/><rect x="15.5" y="8" width="3.5" height="16"/><rect x="21" y="8" width="1.5" height="16"/><rect x="24" y="8" width="2" height="16"/></g></svg>';
 
-const readyCount=tools.filter(t=>t.status==="available").length;
 const statusLabel=(status:Tool["status"])=>status==="available"?"Ready":status==="in-progress"?"In progress":"Planned";
 const categoryCount=(id:string)=>tools.filter(t=>t.category===id).length;
 
@@ -42,7 +40,7 @@ root.innerHTML=`
       <a href="#tools">Tools</a>
       <a href="/Library-Toolkit/tools/">Tool Guides</a>
       <a class="nav-about" href="#about">About</a>
-      <a href="${REPO}" target="_blank" rel="noreferrer">GitHub</a>
+      <a href="https://melvinvarghese.github.io/ddc-number-checker/?utm_source=library-toolkit&amp;utm_medium=referral&amp;utm_campaign=ddc-number-checker&amp;utm_content=header" target="_blank" rel="noreferrer">DDC Number Checker</a>
     </nav>
   </header>
   <section class="hero" id="top" aria-labelledby="hero-title">
@@ -72,7 +70,7 @@ root.innerHTML=`
   <section class="directory wrap" id="tools" aria-labelledby="tools-title">
     <div class="dir-head">
       <h2 id="tools-title" class="display">All tools</h2>
-      <p>${readyCount} ready to use now, ${tools.length-readyCount} more on the way. Planned tools are marked so you know what works today.</p>
+      <p>Create barcodes and labels, work with library records, and clean up CSV files.</p>
     </div>
     <div class="controls">
       <div class="chips" role="group" aria-label="Filter tools by category">
@@ -106,8 +104,8 @@ root.innerHTML=`
     <a class="wordmark" href="#top" aria-label="Library Toolkit, back to top">${mark}<span>Library Toolkit</span></a>
     <p>Independent tools for the people who keep libraries running.</p>
     <nav class="footer-links" aria-label="Project links">
-      <a href="${REPO}" target="_blank" rel="noreferrer">Source on GitHub</a>
-      <a href="${REPO}/issues" target="_blank" rel="noreferrer">Suggest a tool</a>
+      <a href="https://melvinvarghese.in/support/?utm_source=library-toolkit&amp;utm_medium=referral&amp;utm_campaign=support-creator&amp;utm_content=footer" target="_blank" rel="noreferrer">Support the Creator</a>
+      <a href="mailto:email@melvinvarghese.in?subject=Library%20Toolkit%20tool%20suggestion">Suggest a tool</a>
     </nav>
   </div>
   <div class="wrap footer-base">&copy; ${new Date().getFullYear()} Library Toolkit</div>
