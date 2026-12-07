@@ -45,6 +45,8 @@ export function parseCsv(input, separator) {
   let record = [];
   let field = "";
   let quoted = false;
+  let line = 1;
+  let recordStartLine = 1;
 
   const finishField = () => {
     record.push(field);
@@ -52,7 +54,13 @@ export function parseCsv(input, separator) {
   };
   const finishRecord = () => {
     finishField();
-    if (record.some(value => value.trim() !== "")) records.push(record);
+    if (record.some(value => value.trim() !== "")) {
+      const header = records[0];
+      if (header && record.length > header.length) {
+        throw new Error(`CSV row starting on line ${recordStartLine} has ${record.length} fields, but the header has ${header.length}.`);
+      }
+      records.push(record);
+    }
     record = [];
   };
 
@@ -66,6 +74,7 @@ export function parseCsv(input, separator) {
         quoted = false;
       } else {
         field += char;
+        if (char === "\n" || (char === "\r" && source[index + 1] !== "\n")) line += 1;
       }
     } else if (char === '"' && field.length === 0) {
       quoted = true;
@@ -74,6 +83,8 @@ export function parseCsv(input, separator) {
     } else if (char === "\n" || char === "\r") {
       if (char === "\r" && source[index + 1] === "\n") index += 1;
       finishRecord();
+      line += 1;
+      recordStartLine = line;
     } else {
       field += char;
     }

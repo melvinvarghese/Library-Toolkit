@@ -27,6 +27,14 @@ test("parseCsv reports an unfinished quoted field", () => {
   assert.throws(() => parseCsv('Name,Note\nMaya,"unfinished'), /unfinished quoted field/);
 });
 
+test("parseCsv reports the source line before dropping any extra fields", () => {
+  assert.throws(
+    () => parseCsv('Title,Author\r\n"First\r\nBook",Writer\r\n\r\n"Second\r\nBook",Writer,9781234567890'),
+    /line 5 has 3 fields, but the header has 2/,
+  );
+  assert.deepEqual(parseCsv("Title,Author\nBook").rows, [["Book", ""]]);
+});
+
 test("calculatePurchaseTotals applies discount before tax", () => {
   assert.deepEqual(calculatePurchaseTotals([
     {quantity: 2, unitPrice: 125},
