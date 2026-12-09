@@ -8,15 +8,22 @@ function applyCase(value,mode="none") {
   return text;
 }
 
-export function cleanCsvTable(table,{trim=true,removeBlankRows=true,removeDuplicates=false}={}) {
-  const headers=table.headers.map(header=>trim?asText(header).trim():asText(header));
+export function cleanCsvTable(table,{trim=true,collapseSpaces=false,removeBlankRows=true,removeDuplicates=false,dedupeColumn=-1}={}) {
+  const cleanCell=value=>{
+    let text=asText(value);
+    if(trim)text=text.trim();
+    if(collapseSpaces)text=text.replace(/[ \t]{2,}/g," ");
+    return text;
+  };
+  const headers=table.headers.map(cleanCell);
   let removedBlankRows=0,removedDuplicateRows=0;
   const seen=new Set(),rows=[];
   for(const source of table.rows){
-    const row=headers.map((_,index)=>{const value=asText(source[index]);return trim?value.trim():value;});
+    const row=headers.map((_,index)=>cleanCell(source[index]));
     if(removeBlankRows&&row.every(value=>value==="")){removedBlankRows+=1;continue;}
-    const key=JSON.stringify(row);
-    if(removeDuplicates&&seen.has(key)){removedDuplicateRows+=1;continue;}
+    const key=dedupeColumn>=0&&dedupeColumn<row.length?row[dedupeColumn].toLocaleLowerCase():JSON.stringify(row);
+    if(removeDuplicates&&key!==""&&seen.has(key)){removedDuplicateRows+=1;continue;}
+    if(removeDuplicates&&dedupeColumn<0&&seen.has(key)){removedDuplicateRows+=1;continue;}
     seen.add(key);rows.push(row);
   }
   return {headers,rows,removedBlankRows,removedDuplicateRows};

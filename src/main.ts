@@ -46,7 +46,7 @@ root.innerHTML=`
   <section class="hero" id="top" aria-labelledby="hero-title">
     <div class="hero-copy">
       <h1 id="hero-title" class="display">Barcodes, labels and records for your library.</h1>
-      <p class="lede">Free tools for librarians and library students. No installation or account required..</p>
+      <p class="lede">Free tools for librarians and library students. No installation or account required.</p>
       <div class="hero-actions">
         <a class="btn btn-yellow" href="#tools">Browse the tools</a>
         <a class="btn-link" href="/barcode/continuous/">Open the barcode generator</a>

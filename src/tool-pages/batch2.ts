@@ -32,8 +32,10 @@ const intro = kind === "accession-register"
           ? "Paste CSV text or choose a file. The preview updates when either source changes, and printing lets you save a PDF."
           : "Enter book quantities and prices. The totals update from your current values.";
 
+const SAMPLE_MEMBERS = "Name,Member ID,Expiry,Category\nRiya Nair,LIB-000184,2027-03-31,Student\nArjun Menon,LIB-000185,2027-06-30,Faculty\nMeera Thomas,LIB-000186,2026-12-31,General\nDavid Joseph,LIB-000187,2027-09-30,Research";
+
 function mountCsvTool() {
-  root.innerHTML = '<section class="batch-tool"><header class="batch-tool-heading"><p class="batch-eyebrow">Library Toolkit</p><h1>' + escapeHtml(tool.title) + '</h1><p>' + escapeHtml(tool.description) + '</p></header><div class="batch-layout"><form class="batch-panel batch-input-panel" id="csv-form"><p class="batch-intro">' + escapeHtml(intro) + '</p><label class="batch-field">Library or document name <input id="document-name" type="text" maxlength="100" placeholder="Optional"></label><label class="batch-field">Paste CSV data <textarea id="csv-input" rows="9" spellcheck="false" placeholder="Title,Author,Publisher&#10;The Example Book,A. Writer,Library Press"></textarea></label><label class="batch-field">Or choose a CSV file <input id="csv-file" type="file" accept=".csv,text/csv"></label>' + (kind === "accession-register" ? '<label class="batch-field">Starting accession number <input id="starting-number" type="text" inputmode="numeric" value="000001" maxlength="16"></label>' : '') + (kind === "csv-to-pdf" ? '<div class="batch-field-grid"><label class="batch-field">Page layout <select id="page-orientation"><option value="portrait">Portrait</option><option value="landscape">Landscape</option></select></label><label class="batch-field">Text size <select id="table-font-size"><option value="9">Small</option><option value="11" selected>Regular</option><option value="13">Large</option></select></label></div>' : '') + '<p id="csv-status" class="batch-status" role="status" aria-live="polite">Choose a CSV file or paste data to preview it.</p><div class="batch-actions"><button class="batch-primary" type="submit">Update preview</button><button class="batch-secondary" id="csv-print" type="button">Print / Save as PDF</button></div></form><section class="batch-panel batch-preview-panel" aria-labelledby="preview-title"><div class="batch-preview-heading"><div><h2 id="preview-title">Preview</h2><p id="preview-summary">No data loaded yet.</p></div><span class="batch-local-note">Processed on this device</span></div><div id="csv-preview" class="batch-preview" aria-live="polite"><p>Your preview will appear here.</p></div></section></div></section>';
+  root.innerHTML = '<section class="batch-tool"><header class="batch-tool-heading"><p class="batch-eyebrow">Library Toolkit</p><h1>' + escapeHtml(tool.title) + '</h1><p>' + escapeHtml(tool.description) + '</p></header><div class="batch-layout"><form class="batch-panel batch-input-panel" id="csv-form"><p class="batch-intro">' + escapeHtml(intro) + '</p><label class="batch-field">Library or document name <input id="document-name" type="text" maxlength="100" placeholder="' + (kind === "member-card" ? "Central Public Library" : "Optional") + '"></label>' + (kind === "member-card" ? '<label class="batch-field">Branch or subtitle (optional) <input id="card-subtitle" type="text" maxlength="80" placeholder="Main Lending Section"></label><div class="batch-field-grid"><label class="batch-field">Scannable code <select id="card-code-type"><option value="barcode" selected>Code 128 Barcode</option><option value="qr">QR Code</option><option value="none">None</option></select></label><label class="batch-field">Card colour <select id="card-theme"><option value="blue" selected>Library Blue</option><option value="green">Forest Green</option><option value="burgundy">Burgundy</option><option value="slate">Slate</option></select></label></div>' : '') + '<label class="batch-field">Paste CSV data <textarea id="csv-input" rows="9" spellcheck="false" placeholder="Title,Author,Publisher&#10;The Example Book,A. Writer,Library Press">' + (kind === "member-card" ? SAMPLE_MEMBERS : "") + '</textarea></label><label class="batch-field">Or choose a CSV file <input id="csv-file" type="file" accept=".csv,text/csv"></label>' + (kind === "accession-register" ? '<label class="batch-field">Starting accession number <input id="starting-number" type="text" inputmode="numeric" value="000001" maxlength="16"></label>' : '') + (kind === "csv-to-pdf" ? '<div class="batch-field-grid"><label class="batch-field">Page layout <select id="page-orientation"><option value="portrait">Portrait</option><option value="landscape">Landscape</option></select></label><label class="batch-field">Text size <select id="table-font-size"><option value="9">Small</option><option value="11" selected>Regular</option><option value="13">Large</option></select></label></div>' : '') + '<p id="csv-status" class="batch-status" role="status" aria-live="polite">Choose a CSV file or paste data to preview it.</p><div class="batch-actions"><button class="batch-primary" type="submit">Update preview</button><button class="batch-secondary" id="csv-print" type="button">Print / Save as PDF</button>' + (kind === "member-card" ? '<button class="batch-secondary" id="load-sample-members" type="button">Reset sample members</button>' : '') + '</div></form><section class="batch-panel batch-preview-panel" aria-labelledby="preview-title"><div class="batch-preview-heading"><div><h2 id="preview-title">Preview</h2><p id="preview-summary">No data loaded yet.</p></div><span class="batch-local-note">Processed on this device</span></div><div id="csv-preview" class="batch-preview" aria-live="polite"><p>Your preview will appear here.</p></div></section></div></section>';
 
   const form = root.querySelector<HTMLFormElement>("#csv-form")!;
   const textarea = root.querySelector<HTMLTextAreaElement>("#csv-input")!;
@@ -73,12 +75,55 @@ function mountCsvTool() {
       const nameColumn = Math.max(0, normalized.findIndex(header => /^(member)?name$|fullname/.test(header)));
       const idColumn = normalized.findIndex(header => /^(member)?(id|no|number)$/.test(header));
       const expiryColumn = normalized.findIndex(header => /expiry|expires|validuntil|validthrough/.test(header));
+      const categoryColumn = normalized.findIndex(header => /category|type|role|department|class/.test(header));
       const idIndex = idColumn >= 0 ? idColumn : Math.min(1, headers.length - 1);
       const expiryIndex = expiryColumn >= 0 ? expiryColumn : (headers.length > 2 ? 2 : -1);
-      const cards = rows.map(row => '<article class="batch-member-card"><div class="batch-member-card-band"><span>' + escapeHtml(title || "Library") + '</span><span>MEMBER</span></div><div class="batch-member-card-body"><strong>' + escapeHtml(row[nameColumn] || "Member name") + '</strong><p>Membership number</p><b>' + escapeHtml(row[idIndex] || "—") + '</b>' + (expiryIndex >= 0 && row[expiryIndex] ? '<small>Valid until ' + escapeHtml(row[expiryIndex]) + '</small>' : "") + '</div></article>').join("");
+      const codeType = root.querySelector<HTMLSelectElement>("#card-code-type")?.value || "barcode";
+      const theme = root.querySelector<HTMLSelectElement>("#card-theme")?.value || "blue";
+      const subtitle = root.querySelector<HTMLInputElement>("#card-subtitle")?.value.trim() || "";
+
+      const cards = rows.map((row, idx) => {
+        const memberName = row[nameColumn] || "Member name";
+        const memberId = row[idIndex] || "—";
+        const category = categoryColumn >= 0 && row[categoryColumn] ? row[categoryColumn] : "MEMBER";
+        const expiry = expiryIndex >= 0 && row[expiryIndex] ? row[expiryIndex] : "";
+        return '<article class="batch-member-card theme-' + escapeHtml(theme) + '">' +
+          '<div class="batch-member-card-band"><div><span>' + escapeHtml(title || "Central Public Library") + '</span>' + (subtitle ? '<small class="card-sub">' + escapeHtml(subtitle) + '</small>' : '') + '</div><span>' + escapeHtml(category.toUpperCase()) + '</span></div>' +
+          '<div class="batch-member-card-body">' +
+            '<div class="card-info"><strong>' + escapeHtml(memberName) + '</strong><p>ID: <b>' + escapeHtml(memberId) + '</b></p>' + (expiry ? '<small>Valid until ' + escapeHtml(expiry) + '</small>' : '') + '</div>' +
+            (codeType !== "none" && memberId !== "—" ? '<div class="card-code" data-code-idx="' + idx + '" data-code-val="' + escapeHtml(memberId) + '"></div>' : '') +
+          '</div></article>';
+      }).join("");
+
       preview.className = "batch-preview";
       preview.innerHTML = '<div class="batch-member-cards">' + cards + '</div>';
-      summary.textContent = rows.length + (rows.length === 1 ? " member card" : " member cards");
+      summary.textContent = rows.length + (rows.length === 1 ? " member card" : " member cards") + " · CR80 (86×54 mm)";
+
+      if (codeType === "barcode") {
+        void import("jsbarcode").then(({default: JsBarcode}) => {
+          preview.querySelectorAll<HTMLElement>(".card-code").forEach(slot => {
+            const val = slot.dataset.codeVal || "";
+            if (!val) return;
+            const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+            try {
+              JsBarcode(svg, val, {format: "CODE128", width: 1.3, height: 28, displayValue: false, margin: 0, lineColor: "#0c1535", background: "transparent"});
+              slot.replaceChildren(svg);
+            } catch {
+              slot.textContent = "";
+            }
+          });
+        });
+      } else if (codeType === "qr") {
+        void import("qrcode").then(QRCode => {
+          preview.querySelectorAll<HTMLElement>(".card-code").forEach(slot => {
+            const val = slot.dataset.codeVal || "";
+            if (!val) return;
+            void QRCode.toString(val, {type: "svg", margin: 0, width: 46, color: {dark: "#0c1535", light: "#ffffff"}}).then(svgStr => {
+              slot.innerHTML = svgStr;
+            }).catch(() => { slot.textContent = ""; });
+          });
+        });
+      }
       return;
     }
     if (rows.length > 1000) {
@@ -144,16 +189,25 @@ function mountCsvTool() {
   });
   root.querySelector<HTMLInputElement>("#starting-number")?.addEventListener("input", updatePreview);
   root.querySelector<HTMLInputElement>("#document-name")?.addEventListener("input", updatePreview);
+  root.querySelector<HTMLInputElement>("#card-subtitle")?.addEventListener("input", updatePreview);
+  root.querySelector<HTMLSelectElement>("#card-code-type")?.addEventListener("change", updatePreview);
+  root.querySelector<HTMLSelectElement>("#card-theme")?.addEventListener("change", updatePreview);
   root.querySelector<HTMLSelectElement>("#page-orientation")?.addEventListener("change", updatePreview);
   root.querySelector<HTMLSelectElement>("#table-font-size")?.addEventListener("change", updatePreview);
+  root.querySelector<HTMLButtonElement>("#load-sample-members")?.addEventListener("click", () => {
+    textarea.value = SAMPLE_MEMBERS;
+    if (file.value) file.value = "";
+    updatePreview();
+  });
   form.addEventListener("submit", event => { event.preventDefault(); updatePreview(); });
   root.querySelector<HTMLButtonElement>("#csv-print")!.addEventListener("click", () => {
-    if (!textarea.value.trim() || !preview.querySelector("table")) {
+    if (!textarea.value.trim() || !preview.querySelector("table, .batch-member-cards")) {
       status.textContent = "Add valid CSV data before printing.";
       return;
     }
     window.print();
   });
+  if (kind === "member-card") updatePreview();
 }
 
 function mountPriceCalculator() {

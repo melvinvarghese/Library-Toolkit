@@ -3,6 +3,17 @@
 #tool-page .barcode-tool-shell{padding:0}
 #tool-page .barcode-tool-heading{padding:28px 36px 36px}
 #tool-page .barcode-workspace{grid-template-columns:340px minmax(0,1fr)}
+.barcode-export-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.barcode-export-row .barcode-secondary{height:40px;font-size:13px;padding:0 6px}
+.barcode-preview-controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.barcode-zoom-btn{height:30px;padding:0 10px;border:1px solid var(--line);border-radius:4px;background:var(--white);font-size:13px;font-weight:600;cursor:pointer}
+.barcode-zoom-btn:hover{border-color:var(--ink)}
+.barcode-paper.is-fit{width:100%;min-height:0}
+.barcode-sheet.has-cutlines .barcode-item{border:1px dashed #c8cedb;padding:2mm;border-radius:2px}
+@media print{
+  .barcode-sheet.has-cutlines .barcode-item{border:1px dashed #d5dae3}
+  .barcode-paper.is-fit{width:210mm!important;min-height:297mm!important}
+}
 .tool-seo-content{max-width:820px;margin:64px auto 0;color:var(--ink)}
 .tool-breadcrumb{font-size:14px;color:var(--muted);margin-bottom:24px}
 .tool-breadcrumb a,.tool-related a{color:var(--blue);text-decoration:underline;text-underline-offset:4px}

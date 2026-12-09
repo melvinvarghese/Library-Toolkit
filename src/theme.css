@@ -184,7 +184,7 @@ h1,h2,h3,h4,p,ul{margin:0}
 .barcode-empty{min-height:260mm;display:grid;place-items:center;color:#8791a8;font-size:15px}
 .barcode-sheet{display:grid;grid-template-columns:repeat(var(--barcode-columns),minmax(0,1fr));column-gap:var(--barcode-gap-x);row-gap:var(--barcode-gap-y);align-items:center}
 .barcode-sheet-spread{height:273mm;grid-template-rows:repeat(var(--barcode-rows),minmax(0,1fr));align-content:stretch}
-.barcode-sheet-spread .barcode-item{display:flex;align-items:center;justify-content:center;min-height:0}
+.barcode-sheet-spread .barcode-item{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:0}
 .barcode-item{min-width:0;text-align:center;overflow:hidden;break-inside:avoid;page-break-inside:avoid}
 .barcode-item svg{display:block;max-width:100%;height:auto;margin:0 auto}
 .barcode-footnote{margin:14px 0 0}
