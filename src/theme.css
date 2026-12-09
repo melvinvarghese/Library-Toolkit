@@ -218,4 +218,4 @@ h1,h2,h3,h4,p,ul{margin:0}
   .barcode-sheet{break-inside:auto}
 }
 
-.barcode-item-heading{font-size:10pt;font-weight:700;text-align:center;overflow-wrap:anywhere;margin-bottom:3mm}
+.barcode-item-heading{font-size:10pt;font-weight:700;line-height:1.15;text-align:center;max-width:100%;overflow-wrap:break-word;margin-bottom:1.5mm;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}

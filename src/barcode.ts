@@ -200,6 +200,20 @@ export function mountContinuousBarcode(container: HTMLElement, onClose: () => vo
     }
 
     paper.replaceChildren(sheet);
+    if (heading) {
+      const headings = sheet.querySelectorAll<HTMLElement>(".barcode-item-heading");
+      const sample = headings[0];
+      if (sample) {
+        let sizePt = columns >= 5 ? 8.5 : columns === 4 ? 9.5 : 10;
+        if (heading.length > 20) sizePt = Math.max(6, sizePt - (heading.length - 20) * 0.12);
+        const applySize = (pt: number) => headings.forEach(el => { el.style.fontSize = pt.toFixed(1) + "pt"; });
+        applySize(sizePt);
+        while (sizePt > 5.5 && (sample.scrollHeight > sample.clientHeight + 1 || sample.scrollWidth > sample.clientWidth + 1)) {
+          sizePt -= 0.5;
+          applySize(sizePt);
+        }
+      }
+    }
     generatedValues = values;
     byId<HTMLParagraphElement>("barcode-summary").textContent = `${total} barcodes · ${columns} cols · ${values[0]} to ${values[values.length - 1]}`;
     message.textContent = `${total} barcodes ready (${values[0]} → ${values[values.length - 1]}).`;
