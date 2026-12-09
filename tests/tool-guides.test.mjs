@@ -32,7 +32,7 @@ test("batch 1 tool guides have unique SEO metadata, visible content, FAQs and wo
     assert.match(html, /name="description" content="[^"]+"/);
     assert.ok(html.includes("application/ld+json"), file + " has structured data");
     assert.ok(html.includes("Frequently asked questions"), file + " has visible FAQs");
-    assert.ok(html.includes('href="https://melvinvarghese.github.io/Library-Toolkit' + guide.tool + '"'), file + " links to its working tool");
+    assert.ok(html.includes('href="' + guide.tool + '"'), file + " links to its working tool");
     assert.ok(html.includes("guide-page.ts"), file + " loads the shared guide styles");
     assert.doesNotMatch(html, /name="robots"[^>]*noindex/i);
     titles.add(title);
@@ -45,7 +45,7 @@ test("all batch 1 guides are included in the Vite build and sitemap", async () =
   const sitemap = await readFile(path.join(root, "public/sitemap.xml"), "utf8");
   for (const guide of guides) {
     const file = `tools/${guide.slug}/index.html`;
-    const url = `https://melvinvarghese.github.io/Library-Toolkit/tools/${guide.slug}/`;
+    const url = `https://librarytools.melvinvarghese.in/tools/${guide.slug}/`;
     assert.ok(vite.includes(file), file + " is included in the Vite build");
     assert.ok(sitemap.includes(url), url + " is listed in the sitemap");
   }
@@ -58,11 +58,11 @@ test("tool guide directory is discoverable from the homepage and lists every gui
     readFile(path.join(root, "vite.config.ts"), "utf8"),
     readFile(path.join(root, "public/sitemap.xml"), "utf8"),
   ]);
-  assert.ok(homepage.includes('href="/Library-Toolkit/tools/"'), "homepage navigation links to the guide directory");
+  assert.ok(homepage.includes('href="/tools/"'), "homepage navigation links to the guide directory");
   assert.ok(vite.includes('toolGuides: resolve(root, "tools/index.html")'), "directory is included in the Vite build");
-  assert.ok(sitemap.includes("https://melvinvarghese.github.io/Library-Toolkit/tools/"), "directory is listed in the sitemap");
+  assert.ok(sitemap.includes("https://librarytools.melvinvarghese.in/tools/"), "directory is listed in the sitemap");
   for (const guide of guides) {
-    assert.ok(directory.includes("/Library-Toolkit/tools/" + guide.slug + "/"), guide.slug + " is listed in the directory");
-    assert.ok(directory.includes("href=\"/Library-Toolkit" + guide.tool + "\""), guide.slug + " links to its working tool");
+    assert.ok(directory.includes("/tools/" + guide.slug + "/"), guide.slug + " is listed in the directory");
+    assert.ok(directory.includes("href=\"" + guide.tool + "\""), guide.slug + " links to its working tool");
   }
 });

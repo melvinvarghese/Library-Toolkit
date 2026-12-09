@@ -7,7 +7,7 @@ import {fileURLToPath} from "node:url";
 
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),"..");
 
-async function runTracker({href="https://melvinvarghese.github.io/Library-Toolkit/barcode/continuous/",canonical="https://melvinvarghese.github.io/Library-Toolkit/barcode/continuous/",skip=""}={}){
+async function runTracker({href="https://librarytools.melvinvarghese.in/barcode/continuous/",canonical="https://librarytools.melvinvarghese.in/barcode/continuous/",skip=""}={}){
   const source=await readFile(path.join(root,"public/count.js"),"utf8");
   const sent=[];
   const location=new URL(href);
@@ -32,14 +32,14 @@ test("local GoatCounter tracker sends a pageview to the existing account",async(
   const url=new URL(hit);
   assert.equal(url.origin,"https://librarytools.goatcounter.com");
   assert.equal(url.pathname,"/count");
-  assert.equal(url.searchParams.get("p"),"/Library-Toolkit/barcode/continuous/");
+  assert.equal(url.searchParams.get("p"),"/barcode/continuous/");
   assert.equal(url.searchParams.get("t"),"Continuous Barcode Generator");
   assert.equal(url.searchParams.get("r"),"https://example.org/");
 });
 
 test("local GoatCounter tracker honors the existing disable switch and ignores local previews",async()=>{
   assert.deepEqual(await runTracker({skip:"t"}),[]);
-  assert.deepEqual(await runTracker({href:"http://localhost:5173/Library-Toolkit/",canonical:"http://localhost:5173/Library-Toolkit/"}),[]);
+  assert.deepEqual(await runTracker({href:"http://localhost:5173/",canonical:"http://localhost:5173/"}),[]);
 });
 
 async function htmlFiles(directory){
@@ -60,7 +60,7 @@ test("every static page uses the local GoatCounter script and the existing accou
   const files=await htmlFiles(root);
   for(const file of files){
     const html=await readFile(file,"utf8");
-    assert.match(html,/data-goatcounter="https:\/\/librarytools\.goatcounter\.com\/count"[^>]*src="\/Library-Toolkit\/count\.js"/,path.relative(root,file));
+    assert.match(html,/data-goatcounter="https:\/\/librarytools\.goatcounter\.com\/count"[^>]*src="\/count\.js"/,path.relative(root,file));
     assert.doesNotMatch(html,/gc\.zgo\.at\/count\.js/,path.relative(root,file));
   }
 });

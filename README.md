@@ -26,8 +26,9 @@ npm test
 ```
 
 ## GitHub Pages
-Configured for https://melvinvarghese.github.io/Library-Toolkit/
+Production runs at https://librarytools.melvinvarghese.in/ and the build expects to be served from the domain root.
 Enable Settings → Pages → Build and deployment → Source: GitHub Actions.
+Set the Pages custom domain to `librarytools.melvinvarghese.in` and enable HTTPS.
 
 ## Privacy
 The project is designed to process uploaded records locally in the browser. Do not add server uploads or third-party processing without documenting it and obtaining user consent.

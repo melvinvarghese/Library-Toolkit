@@ -44,7 +44,7 @@ test("all registered tool pages have unique titles, canonicals, and a resolvable
     const script = html.match(/<script type="module" src="([^"]+)"/)?.[1];
     assert.ok(title, page.file + " has a title");
     assert.ok(!titles.has(title), page.file + " title is unique");
-    assert.equal(canonical, "https://melvinvarghese.github.io/Library-Toolkit/" + page.url + "/");
+    assert.equal(canonical, "https://librarytools.melvinvarghese.in/" + page.url + "/");
     assert.match(html, /<meta name="description" content="[^"]+"/);
     assert.match(html, /property="og:title"/);
     assert.match(html, /application\/ld\+json/);
@@ -68,7 +68,7 @@ test("every new route is in the homepage directory, Vite build inputs, and sitem
     assert.ok(main.includes('"' + page.id + '":"' + url + '"'), page.id + " has a homepage link");
     assert.match(tools, new RegExp('id: "' + page.id + '".*status: "available"'), page.id + " is marked ready");
     assert.ok(vite.includes('"' + page.file + '"'), page.id + " is included in the build");
-    assert.ok(sitemap.includes("https://melvinvarghese.github.io/Library-Toolkit" + url), page.id + " is listed in the sitemap");
+    assert.ok(sitemap.includes("https://librarytools.melvinvarghese.in" + url), page.id + " is listed in the sitemap");
   }
 });
 
@@ -81,5 +81,22 @@ test("tool URLs and sitemap entries are unique", async () => {
 
 test("robots.txt points to the hosted sitemap", async () => {
   const robots = await readFile(path.join(root, "public/robots.txt"), "utf8");
-  assert.match(robots, /Sitemap:\s*https:\/\/melvinvarghese\.github\.io\/Library-Toolkit\/sitemap\.xml/);
+  assert.match(robots, /Sitemap:\s*https:\/\/librarytools\.melvinvarghese\.in\/sitemap\.xml/);
+});
+
+test("every build entry advertises its custom-domain URL and is in the sitemap", async () => {
+  const origin = "https://librarytools.melvinvarghese.in";
+  const vite = await readFile(path.join(root, "vite.config.ts"), "utf8");
+  const sitemap = await readFile(path.join(root, "public/sitemap.xml"), "utf8");
+  const urls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1]);
+  const files = [...vite.matchAll(/resolve\(root, "((?:[^"]+\/)?index\.html)"\)/g)].map(match => match[1]);
+  assert.match(vite, /base: "\/"/);
+  assert.deepEqual(urls.sort(), files.map(file => origin + "/" + file.replace(/index\.html$/, "")).sort());
+  for (const file of files) {
+    const html = await readFile(path.join(root, file), "utf8");
+    const url = origin + "/" + file.replace(/index\.html$/, "");
+    assert.ok(html.includes(`rel="canonical" href="${url}"`), file);
+    assert.ok(html.includes(`property="og:url" content="${url}"`), file);
+    assert.ok(html.includes('href="/favicon.svg"'), file);
+  }
 });

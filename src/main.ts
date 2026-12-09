@@ -18,7 +18,7 @@ function toolRow(tool:Tool){
   const ready=tool.status==="available";
   const paths:Record<string,string>={"continuous-barcode":"/barcode/continuous/","custom-barcode":"/barcode/custom/","isbn-barcode":"/barcode/isbn/","csv-barcode":"/barcode/csv/","member-barcode":"/barcode/member/","barcode-sheet":"/barcode/sheet/","spine-label-maker":"/labels/spine/","spine-label":"/labels/spine-csv/","four-line-label":"/labels/four-line/","book-label":"/labels/book/","accession-label":"/labels/accession/","label-designer":"/labels/designer/","ownership-stamp":"/labels/ownership-stamp/","shelf-label":"/labels/shelf/","qr-label":"/labels/qr-code/","accession-register":"/library/accession-register/","purchase-list":"/library/purchase-list/","price-calculator":"/library/price-calculator/","stock-verification":"/library/stock-verification/","member-card":"/library/member-card/","fine-calculator":"/library/fine-calculator/","annual-report":"/library/annual-report/","new-arrivals-poster":"/library/new-arrivals-poster/","due-date-slip":"/library/due-date-slip/","ddc-helper":"/library/ddc-helper/","csv-viewer":"/data/csv-viewer/","csv-mapper":"/data/csv-mapper/","csv-cleaner":"/data/csv-cleaner/","csv-formatter":"/data/csv-formatter/","text-formatter":"/data/text-formatter/","csv-to-pdf":"/data/csv-to-pdf/"};
   const action=ready
-    ? '<a class="tool-open" href="/Library-Toolkit'+(paths[tool.id]??"/") + '" aria-label="Open '+escapeHtml(tool.name)+'">Open</a>'
+    ? '<a class="tool-open" href="'+(paths[tool.id]??"/") + '" aria-label="Open '+escapeHtml(tool.name)+'">Open</a>'
     : '<span class="tool-state">'+statusLabel(tool.status)+'</span>';
   return '<li class="tool'+(ready?' is-ready':'')+'"><div class="tool-text"><h4>'+escapeHtml(tool.name)+'</h4><p>'+escapeHtml(tool.description)+'</p></div>'+action+'</li>';
 }
@@ -38,7 +38,7 @@ root.innerHTML=`
     <a class="wordmark" href="#top" aria-label="Library Toolkit, home">${mark}<span>Library Toolkit</span></a>
     <nav class="nav" aria-label="Main navigation">
       <a href="#tools">Tools</a>
-      <a href="/Library-Toolkit/tools/">Tool Guides</a>
+      <a href="/tools/">Tool Guides</a>
       <a class="nav-about" href="#about">About</a>
       <a href="https://melvinvarghese.github.io/ddc-number-checker/?utm_source=library-toolkit&amp;utm_medium=referral&amp;utm_campaign=ddc-number-checker&amp;utm_content=header" target="_blank" rel="noreferrer">DDC Number Checker</a>
     </nav>
@@ -49,7 +49,7 @@ root.innerHTML=`
       <p class="lede">Free tools for librarians and library students. No installation or account required..</p>
       <div class="hero-actions">
         <a class="btn btn-yellow" href="#tools">Browse the tools</a>
-        <a class="btn-link" href="/Library-Toolkit/barcode/continuous/">Open the barcode generator</a>
+        <a class="btn-link" href="/barcode/continuous/">Open the barcode generator</a>
       </div>
     </div>
     <div class="try">

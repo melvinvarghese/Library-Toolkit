@@ -26,8 +26,6 @@ jobs:
         run: npm test
       - name: Build
         run: npm run build
-      - name: Copy social sharing image
-        run: mkdir -p dist/assets && cp assets/og-image.webp dist/assets/og-image.webp
       - uses: actions/upload-pages-artifact@v3
         with:
           path: ./dist
